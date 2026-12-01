@@ -6,17 +6,12 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
-        validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: false
-        # One XML mapping per bounded context, e.g.:
-        # Wishlist:
-        #     type: xml
-        #     is_bundle: false
-        #     dir: '%kernel.project_dir%/src/Wishlist/Infrastructure/Persistence/Doctrine/Mapping'
-        #     prefix: 'App\Wishlist\Domain'
+        # Add the App attribute mapping (dir: src/Entity) together with the first entity:
+        # Doctrine rejects a mapping directory that does not exist yet.
         mappings: {}
 
 when@test:

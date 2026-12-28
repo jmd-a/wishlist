@@ -1,0 +1,53 @@
+logging {
+  format = "json"
+}
+
+discovery.docker "wishlist" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=wishlist"]
+  }
+}
+
+discovery.relabel "wishlist" {
+  targets = discovery.docker.wishlist.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  // Monitoring's own logs are noise; read them with docker compose logs
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "grafana|loki|alloy|prometheus|cadvisor|node-exporter"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "wishlist" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.wishlist.output
+  forward_to = [loki.process.monolog.receiver]
+}
+
+// Lines that are not Monolog JSON pass through without these labels
+loki.process "monolog" {
+  stage.json {
+    expressions = { channel = "channel", level = "level_name" }
+  }
+
+  stage.labels {
+    values = { channel = "", level = "" }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

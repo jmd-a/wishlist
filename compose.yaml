@@ -1,12 +1,23 @@
 name: wishlist
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 x-php: &php
+  logging: *logging
   build:
     context: ./docker/php
   volumes:
     - ./:/var/www/app
   extra_hosts:
     - "host.docker.internal:host-gateway"
+  networks:
+    - default
+    - browser
+    - monitoring
   environment:
     XDEBUG_MODE: ${XDEBUG_MODE:?}
     PHP_IDE_CONFIG: "serverName=wishlist"
@@ -14,6 +25,8 @@ x-php: &php
 services:
   php:
     <<: *php
+    # crond forks into the background, FPM stays the main process
+    command: sh -c "crond && exec php-fpm"
     depends_on:
       database:
         condition: service_healthy
@@ -22,7 +35,7 @@ services:
 
   worker:
     <<: *php
-    command: php bin/console messenger:consume async scheduler_default --time-limit=3600 -vv
+    command: php -d memory_limit=256M bin/console messenger:consume async scheduler_default --time-limit=3600 --quiet
     restart: unless-stopped
     depends_on:
       database:
@@ -31,27 +44,44 @@ services:
         condition: service_healthy
 
   frontend:
+    logging: *logging
     image: node:${NODE_VERSION:?}-alpine
     working_dir: /app
-    command: sh -c "npm install && npm run dev"
-    environment:
-      DEV_SERVER_HOST: ${DEV_SERVER_HOST:?}
-      HMR_CLIENT_PORT: ${HMR_CLIENT_PORT:?}
+    # Builds frontend/dist and exits, nginx serves the result
+    command: sh -c "npm ci && npm run build"
     volumes:
       - ./frontend:/app
 
   nginx:
+    logging: *logging
     image: nginx:1.27-alpine
     ports:
       - "${HTTP_PORT:?}:80"
     volumes:
       - ./public:/var/www/app/public:ro
+      - ./frontend/dist:/var/www/dist:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/frontend-static.inc:/etc/nginx/frontend.inc:ro
     depends_on:
       - php
       - frontend
+      - grafana
+    networks:
+      - default
+      - monitoring
+
+  browser:
+    logging: *logging
+    build:
+      context: ./docker/browser
+    init: true
+    restart: unless-stopped
+    mem_limit: 768m
+    networks:
+      - browser
 
   database:
+    logging: *logging
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?}
@@ -68,6 +98,7 @@ services:
       retries: 10
 
   redis:
+    logging: *logging
     image: redis:7-alpine
     ports:
       - "${REDIS_PORT:?}:6379"
@@ -80,6 +111,93 @@ services:
       retries: 10
 
 
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_LOG_CONSOLE_FORMAT: json
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:?}
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - monitoring
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    mem_limit: 384m
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./docker/monitoring/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+    networks:
+      - monitoring
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    mem_limit: 256m
+    command: run --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./docker/monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+    networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --log.format=json
+    restart: unless-stopped
+    mem_limit: 384m
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - monitoring
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    mem_limit: 64m
+    pid: host
+    # Host network, otherwise only the container's own interfaces are visible
+    network_mode: host
+    command: --path.rootfs=/host --log.format=json --web.listen-address=${NODE_EXPORTER_ADDRESS:?}:9100
+    volumes:
+      - /:/host:ro
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.62.0
+    restart: unless-stopped
+    mem_limit: 256m
+    command: --docker_only=true --housekeeping_interval=10s
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+    networks:
+      - monitoring
+
 volumes:
   database_data:
   redis_data:
+  grafana_data:
+  loki_data:
+  alloy_data:
+  prometheus_data:
+
+networks:
+  browser:
+  monitoring:

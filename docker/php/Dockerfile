@@ -10,6 +10,7 @@ RUN apk add --no-cache git unzip nano \
         opcache \
         zip \
         apcu \
+        bcmath \
         redis \
         xdebug
 

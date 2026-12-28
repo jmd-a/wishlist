@@ -18,6 +18,13 @@ discovery.relabel "wishlist" {
     source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
     target_label  = "service"
   }
+
+  // Monitoring's own logs are noise; read them with docker compose logs
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "grafana|loki|alloy|prometheus|cadvisor|node-exporter"
+    action        = "drop"
+  }
 }
 
 loki.source.docker "wishlist" {

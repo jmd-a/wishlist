@@ -15,6 +15,7 @@ RUN apk add --no-cache git unzip \
 
 COPY conf.d/app.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf
+COPY crontab /etc/crontabs/root
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
     XDEBUG_MODE=off

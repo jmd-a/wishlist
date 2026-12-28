@@ -6,6 +6,11 @@ framework:
     session:
         handler_id: '%env(REDIS_URL)%'
 
+    http_client:
+        scoped_clients:
+            loki.client:
+                base_uri: 'http://loki:3100'
+
     #esi: true
     #fragments: true
 

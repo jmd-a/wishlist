@@ -17,6 +17,7 @@ x-php: &php
   networks:
     - default
     - browser
+    - monitoring
   environment:
     XDEBUG_MODE: ${XDEBUG_MODE:?}
     PHP_IDE_CONFIG: "serverName=wishlist"
@@ -24,6 +25,8 @@ x-php: &php
 services:
   php:
     <<: *php
+    # crond forks into the background, FPM stays the main process
+    command: sh -c "crond && exec php-fpm"
     depends_on:
       database:
         condition: service_healthy

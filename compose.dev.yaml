@@ -1,0 +1,16 @@
+# Local overlay with a live frontend. Enabled by COMPOSE_FILE in .env, never used on the server.
+services:
+  frontend:
+    command: sh -c "npm install && npm run dev"
+    environment:
+      HMR_CLIENT_PORT: ${HTTP_PORT:?}
+    volumes:
+      # Linux packages stay out of the host's frontend/node_modules
+      - frontend_node_modules:/app/node_modules
+
+  nginx:
+    volumes:
+      - ./docker/nginx/frontend-dev.inc:/etc/nginx/frontend.inc:ro
+
+volumes:
+  frontend_node_modules:

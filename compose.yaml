@@ -154,6 +154,8 @@ services:
     command: --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --log.format=json
     restart: unless-stopped
     mem_limit: 384m
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -165,11 +167,11 @@ services:
     restart: unless-stopped
     mem_limit: 64m
     pid: host
-    command: --path.rootfs=/host --log.format=json
+    # Host network, otherwise only the container's own interfaces are visible
+    network_mode: host
+    command: --path.rootfs=/host --log.format=json --web.listen-address=${NODE_EXPORTER_ADDRESS:?}:9100
     volumes:
       - /:/host:ro
-    networks:
-      - monitoring
 
   cadvisor:
     image: ghcr.io/google/cadvisor:0.62.0

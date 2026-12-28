@@ -3,6 +3,8 @@ services:
   frontend:
     command: sh -c "npm install && npm run dev"
     environment:
+      # Vite answers only to known host names; /etc/hosts maps this one to 127.0.0.1
+      DEV_SERVER_HOST: wishlist
       HMR_CLIENT_PORT: ${HTTP_PORT:?}
     volumes:
       # Linux packages stay out of the host's frontend/node_modules

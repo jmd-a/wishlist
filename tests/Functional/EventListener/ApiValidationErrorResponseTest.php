@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\EventListener;
 
+use App\Tests\Support\UserFactory;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class ApiValidationErrorResponseTest extends WebTestCase
@@ -11,6 +12,7 @@ final class ApiValidationErrorResponseTest extends WebTestCase
     public function testBlankTitleReturnsNotBlankViolation(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->jsonRequest('POST', '/api/test-errors/validation', ['title' => '']);
 
@@ -25,6 +27,7 @@ final class ApiValidationErrorResponseTest extends WebTestCase
     public function testAllPayloadViolationsAreReturned(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->jsonRequest('POST', '/api/test-errors/validation', [
             'title' => '',
@@ -43,6 +46,7 @@ final class ApiValidationErrorResponseTest extends WebTestCase
     public function testWrongFieldTypeReturnsInvalidViolation(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->jsonRequest('POST', '/api/test-errors/validation', ['title' => 123]);
 
@@ -56,6 +60,7 @@ final class ApiValidationErrorResponseTest extends WebTestCase
     public function testEmptyPayloadReturnsEmptyViolations(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->request('GET', '/api/test-errors/validation-empty');
 
@@ -67,6 +72,7 @@ final class ApiValidationErrorResponseTest extends WebTestCase
     public function testUnknownConstraintCodeReturnsInvalidViolation(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->request('GET', '/api/test-errors/validation-failed');
 

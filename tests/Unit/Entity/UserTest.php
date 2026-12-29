@@ -32,6 +32,22 @@ final class UserTest extends TestCase
         self::assertSame('hashed-secret', $user->getPassword());
     }
 
+    public function testNewUserIsNotAdmin(): void
+    {
+        $user = $this->createUser();
+
+        self::assertFalse($user->isAdmin());
+    }
+
+    public function testGrantedUserIsAdmin(): void
+    {
+        $user = $this->createUser();
+
+        $user->grantAdmin();
+
+        self::assertTrue($user->isAdmin());
+    }
+
     private function createUser(): User
     {
         return new User(

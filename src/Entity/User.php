@@ -25,6 +25,9 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isAdmin = false;
+
     public function __construct(
         #[ORM\Column(length: 255)]
         private readonly string $username,
@@ -69,6 +72,16 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getDisplayCurrency(): Currency
     {
         return $this->displayCurrency;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->isAdmin;
+    }
+
+    public function grantAdmin(): void
+    {
+        $this->isAdmin = true;
     }
 
     /**

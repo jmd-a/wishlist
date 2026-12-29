@@ -11,6 +11,10 @@ framework:
             loki.client:
                 base_uri: 'http://loki:3100'
 
+    exceptions:
+        Symfony\Component\Validator\Exception\ValidationFailedException:
+            log_level: error
+
     #esi: true
     #fragments: true
 

@@ -1,0 +1,6 @@
+when@test:
+    api_error_test_controller:
+        resource:
+            path: '../../tests/Support/Controller/'
+            namespace: App\Tests\Support\Controller
+        type: attribute

@@ -17,9 +17,19 @@ security:
             pattern: ^/api
             lazy: true
             provider: app_user_provider
-            # Needed by Security::login(); the login endpoint itself is a separate task
             json_login:
                 check_path: /api/auth/login
+                failure_handler: App\Security\JsonLoginFailureHandler
+            login_throttling:
+                max_attempts: 5
+                interval: '5 minutes'
+            logout:
+                path: /api/auth/logout
+
+    access_control:
+        # Logout is public: in debug mode the access check runs before the logout listener, which must still redirect guests
+        - { path: ^/api/auth/(register|login|logout)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:

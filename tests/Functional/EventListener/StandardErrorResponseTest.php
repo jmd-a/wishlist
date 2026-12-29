@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\EventListener;
 
+use App\Tests\Support\UserFactory;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class StandardErrorResponseTest extends WebTestCase
@@ -11,6 +12,7 @@ final class StandardErrorResponseTest extends WebTestCase
     public function testBadRequestOnApiKeepsStandardResponse(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->request('GET', '/api/test-errors/bad-request');
 
@@ -31,6 +33,7 @@ final class StandardErrorResponseTest extends WebTestCase
     public function testServerErrorOnApiKeepsStandardResponse(): void
     {
         $client = self::createClient();
+        $client->loginUser(UserFactory::fromContainer(self::getContainer())->createUser(), 'api');
 
         $client->request('GET', '/api/test-errors/server-error');
 

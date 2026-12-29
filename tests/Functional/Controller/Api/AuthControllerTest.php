@@ -115,7 +115,8 @@ final class AuthControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(
-            '{"username":"john","firstName":"John","lastName":"Smith","birthDate":"2000-01-01","displayCurrency":"UAH"}',
+            '{"username":"john","firstName":"John","lastName":"Smith","birthDate":"2000-01-01","displayCurrency":"UAH",'
+            .'"isBirthdayPublic":false,"ownOccasionsPreference":"all","locale":null,"theme":"system"}',
             $client->getResponse()->getContent(),
         );
     }

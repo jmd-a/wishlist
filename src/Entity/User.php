@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\Currency;
+use App\Enum\Locale;
+use App\Enum\OwnOccasionsPreference;
+use App\Enum\Theme;
 use App\Repository\UserRepository;
 use DateTimeImmutable;
 use Deprecated;
@@ -28,19 +31,31 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $isAdmin = false;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isBirthdayPublic = false;
+
+    #[ORM\Column(length: 20, enumType: OwnOccasionsPreference::class, options: ['default' => 'all'])]
+    private OwnOccasionsPreference $ownOccasionsPreference = OwnOccasionsPreference::All;
+
+    #[ORM\Column(length: 2, nullable: true, enumType: Locale::class)]
+    private ?Locale $locale = null;
+
+    #[ORM\Column(length: 10, enumType: Theme::class, options: ['default' => 'system'])]
+    private Theme $theme = Theme::System;
+
     public function __construct(
         #[ORM\Column(length: 255)]
-        private readonly string $username,
+        private string $username,
         #[ORM\Column(length: 255)]
-        private readonly string $passwordHash,
+        private string $passwordHash,
         #[ORM\Column(length: 255)]
-        private readonly string $firstName,
+        private string $firstName,
         #[ORM\Column(length: 255, nullable: true)]
-        private readonly ?string $lastName,
+        private ?string $lastName,
         #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-        private readonly DateTimeImmutable $birthDate,
+        private DateTimeImmutable $birthDate,
         #[ORM\Column(length: 3, enumType: Currency::class)]
-        private readonly Currency $displayCurrency,
+        private Currency $displayCurrency,
     ) {
     }
 
@@ -72,6 +87,60 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getDisplayCurrency(): Currency
     {
         return $this->displayCurrency;
+    }
+
+    public function isBirthdayPublic(): bool
+    {
+        return $this->isBirthdayPublic;
+    }
+
+    public function getOwnOccasionsPreference(): OwnOccasionsPreference
+    {
+        return $this->ownOccasionsPreference;
+    }
+
+    public function getLocale(): ?Locale
+    {
+        return $this->locale;
+    }
+
+    public function getTheme(): Theme
+    {
+        return $this->theme;
+    }
+
+    public function changeUsername(string $username): void
+    {
+        $this->username = $username;
+    }
+
+    public function changePassword(string $passwordHash): void
+    {
+        $this->passwordHash = $passwordHash;
+    }
+
+    public function editProfile(
+        string $firstName,
+        ?string $lastName,
+        DateTimeImmutable $birthDate,
+        bool $isBirthdayPublic,
+    ): void {
+        $this->firstName = $firstName;
+        $this->lastName = $lastName;
+        $this->birthDate = $birthDate;
+        $this->isBirthdayPublic = $isBirthdayPublic;
+    }
+
+    public function changePreferences(
+        Currency $displayCurrency,
+        ?Locale $locale,
+        Theme $theme,
+        OwnOccasionsPreference $ownOccasionsPreference,
+    ): void {
+        $this->displayCurrency = $displayCurrency;
+        $this->locale = $locale;
+        $this->theme = $theme;
+        $this->ownOccasionsPreference = $ownOccasionsPreference;
     }
 
     public function isAdmin(): bool

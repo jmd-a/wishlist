@@ -7,6 +7,8 @@ namespace App\Dto\Request;
 use App\Enum\Currency;
 use App\Validator\NotInFuture;
 use App\Validator\UniqueUsername;
+use App\Validator\ValidPassword;
+use App\Validator\ValidUsername;
 use DateTimeImmutable;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
@@ -15,13 +17,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class RegisterUserRequest
 {
     #[Assert\NotBlank]
-    #[Assert\Length(min: 3, max: 255)]
-    #[Assert\Regex(pattern: '/^[a-z0-9_.\-]+$/D')]
+    #[ValidUsername]
     #[UniqueUsername]
     public ?string $username;
 
     #[Assert\NotBlank]
-    #[Assert\Length(min: 8, max: 4096)]
+    #[ValidPassword]
     public ?string $password;
 
     #[Assert\NotBlank]

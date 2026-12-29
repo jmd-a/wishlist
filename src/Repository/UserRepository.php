@@ -18,8 +18,10 @@ final class UserRepository extends ServiceEntityRepository
         parent::__construct($registry, User::class);
     }
 
-    public function isUsernameTaken(string $username): bool
+    public function isUsernameTaken(string $username, ?User $ignoredUser = null): bool
     {
-        return null !== $this->findOneBy(['username' => $username]);
+        $owner = $this->findOneBy(['username' => $username]);
+
+        return null !== $owner && $owner !== $ignoredUser;
     }
 }

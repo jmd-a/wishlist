@@ -6,14 +6,10 @@ namespace App\Service;
 
 use App\Dto\Request\RegisterUserRequest;
 use App\Entity\User;
-use App\Validator\UniqueUsername;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
-use Symfony\Component\Validator\ConstraintViolation;
-use Symfony\Component\Validator\ConstraintViolationList;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 final readonly class RegistrationService
 {
@@ -61,22 +57,7 @@ final readonly class RegistrationService
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {
             // Another registration took the username between validation and insert
-            throw $this->usernameTakenFailure($request);
+            throw UsernameTakenFailure::create($request, $request->username);
         }
-    }
-
-    private function usernameTakenFailure(RegisterUserRequest $request): ValidationFailedException
-    {
-        $violation = new ConstraintViolation(
-            message: 'username_taken',
-            messageTemplate: null,
-            parameters: [],
-            root: $request,
-            propertyPath: 'username',
-            invalidValue: $request->username,
-            code: UniqueUsername::IS_TAKEN_ERROR,
-        );
-
-        return new ValidationFailedException($request, new ConstraintViolationList([$violation]));
     }
 }

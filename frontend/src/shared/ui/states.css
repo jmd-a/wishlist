@@ -1,0 +1,49 @@
+.state-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: var(--line);
+  height: 14px;
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeleton.short {
+  width: 60%;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Language switcher floats over every page, top right. */
+.floating-actions {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 1050;
+}
+
+.language-switcher {
+  width: 44px;
+  height: 44px;
+  border: var(--card-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

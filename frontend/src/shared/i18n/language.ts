@@ -2,7 +2,7 @@ export type Language = 'uk' | 'en'
 
 const supportedLanguages: readonly string[] = ['uk', 'en']
 
-function isSupportedLanguage(tag: string): tag is Language {
+export function isSupportedLanguage(tag: string): tag is Language {
   return supportedLanguages.includes(tag)
 }
 

@@ -71,6 +71,27 @@ describe('apiRequest', () => {
     expect(error.violations).toEqual([{ field: 'email', code: 'not_blank' }])
   })
 
+  it('mapsUnknownViolationCodeToInvalid', async () => {
+    const body = {
+      code: 'validation_failed',
+      violations: [{ field: 'email', code: 'something_new' }],
+    }
+    stubFetch(Response.json(body, { status: 422 }))
+
+    const error = await captureError(apiRequest('/api/users', { method: 'POST', body: {} }))
+
+    expect(error.violations).toEqual([{ field: 'email', code: 'invalid' }])
+  })
+
+  it('doesNotAcceptClientSideCodeFromServer', async () => {
+    stubFetch(Response.json({ code: 'network_error' }, { status: 500 }))
+
+    const error = await captureError(apiRequest('/api/me'))
+
+    expect(error.code).toBe('unknown_error')
+    expect(error.status).toBe(500)
+  })
+
   it('throwsUnknownErrorOnNonJsonResponse', async () => {
     stubFetch(new Response('<html>Internal Server Error</html>', { status: 500 }))
 

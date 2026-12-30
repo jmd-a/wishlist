@@ -1,0 +1,32 @@
+/* Modal: bottom sheet on phones, centred from 900px. */
+.app-modal {
+  margin: auto 10px 10px;
+  max-width: calc(100% - 20px);
+  min-height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.app-modal .modal-content {
+  max-height: 100dvh;
+  overflow-y: auto;
+  border-radius: 34px;
+}
+
+.app-modal .modal-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+@media (min-width: 900px) {
+  .app-modal {
+    width: 440px;
+    max-width: 440px;
+    margin: auto;
+    align-items: center;
+  }
+
+  .app-modal .modal-content {
+    border-radius: 24px;
+  }
+}

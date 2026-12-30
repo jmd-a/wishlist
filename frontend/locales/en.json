@@ -1,0 +1,17 @@
+{
+  "brand": { "name": "Wishimmer" },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "message": "It does not exist or you do not have access to it.",
+    "toHome": "Go home"
+  },
+  "login": {
+    "title": "Log in",
+    "toRegister": "No account yet? Sign up"
+  },
+  "register": {
+    "title": "Sign up",
+    "toLogin": "Already have an account? Log in"
+  }
+}

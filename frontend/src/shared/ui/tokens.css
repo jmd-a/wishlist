@@ -1,0 +1,104 @@
+/* Design tokens. Platform: data-platform="apple" | "other". Theme: data-theme="light" | "dark". */
+
+:root {
+  --ink: #2f2c27;
+  --muted: #635d52;
+  --accent-text: #10604a;
+  --accent: #b4e6d1;
+  --on-accent: #1f2a24;
+  --soft: #e0f2ea;
+  --surface: #fffefb;
+  --line: #e6e1d5;
+  --page: #f5f3ee;
+  --grain: 100, 92, 76;
+  --glass: 255, 255, 255;
+  --danger: #a52a35;
+  --on-danger: #ffffff;
+  --warn-bg: #fbf0c9;
+  --warn-ink: #5c4503;
+  --error-bg: #f8dedd;
+  --error-ink: #6e1a1f;
+
+  /* shapes: platform "other" (Android, Windows, Linux) */
+  --font: system-ui, Roboto, 'Segoe UI', sans-serif;
+  --font-display: Lora, Georgia, serif;
+  --title-size: 34px;
+  --radius-card: 14px;
+  --radius-button: 12px;
+  --radius-input: 10px;
+  --radius-thumb: 10px;
+  --radius-lead: 50%;
+  --card-border: 1px solid var(--line);
+  --divider: 1px dashed var(--line);
+  --own-border: 1.5px dashed var(--accent-text);
+  --hero-bg: var(--accent);
+  --hero-ink: var(--on-accent);
+  --hero-label: var(--on-accent);
+  --hero-radius: 20px 20px 20px 6px;
+  --avatar-bg: var(--surface);
+  --avatar-ink: var(--ink);
+  --hero-button-bg: var(--surface);
+  --hero-button-ink: var(--ink);
+}
+
+:root[data-theme='dark'] {
+  --ink: #ece8de;
+  --muted: #b0a999;
+  --accent-text: #8fdcc0;
+  --accent: #9fdcc4;
+  --on-accent: #14261f;
+  --soft: #2c3d35;
+  --surface: #2a2825;
+  --line: #433f37;
+  --page: #1d1c1a;
+  --grain: 236, 226, 200;
+  --glass: 52, 50, 46;
+  --danger: #ff9d9d;
+  --on-danger: #2b0b0b;
+  --warn-bg: #40361a;
+  --warn-ink: #f5dc8a;
+  --error-bg: #452526;
+  --error-ink: #ffc2c2;
+}
+
+/* shapes and palette tweaks: platform "apple" (iOS, iPadOS, macOS) */
+:root[data-platform='apple'] {
+  --font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --radius-card: 20px;
+  --radius-button: 25px;
+  --radius-input: 14px;
+  --radius-thumb: 14px;
+  --radius-lead: 10px;
+  --card-border: 0 solid transparent;
+  --divider: 1px solid var(--line);
+  --own-border: 0 solid transparent;
+  --hero-bg: var(--surface);
+  --hero-ink: var(--ink);
+  --hero-label: var(--accent-text);
+  --hero-radius: 24px;
+  --avatar-bg: var(--accent);
+  --avatar-ink: var(--on-accent);
+  --hero-button-bg: var(--accent);
+  --hero-button-ink: var(--on-accent);
+}
+
+:root[data-platform='apple'][data-theme='light'] {
+  --ink: #1f1e1b;
+  --muted: #625e55;
+  --accent-text: #0f6a50;
+  --on-accent: #14261f;
+  --soft: #efece4;
+  --surface: #ffffff;
+  --line: #e7e3da;
+}
+
+:root[data-platform='apple'][data-theme='dark'] {
+  --ink: #f0ede5;
+  --muted: #aba598;
+  --on-accent: #10201a;
+  --soft: #35332e;
+  --surface: #282724;
+  --line: #3b3933;
+  --page: #1a1918;
+}

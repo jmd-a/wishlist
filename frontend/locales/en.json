@@ -13,5 +13,43 @@
   "register": {
     "title": "Sign up",
     "toLogin": "Already have an account? Log in"
-  }
+  },
+  "errors": {
+    "unauthorized": "You need to log in.",
+    "forbidden": "You do not have access to this action.",
+    "not_found": "Nothing found.",
+    "conflict": "This action is not possible right now. Refresh the page and try again.",
+    "validation_failed": "Check the entered data.",
+    "rate_limited": "Too many attempts. Try again a bit later.",
+    "network_error": "Cannot reach the server. Check your internet connection.",
+    "unknown_error": "Something went wrong."
+  },
+  "violations": {
+    "not_blank": "This field is required.",
+    "invalid": "Invalid value."
+  },
+  "languageSwitcher": {
+    "short": "EN",
+    "label": "Language: English. Switch"
+  },
+  "navigation": {
+    "label": "Main menu",
+    "home": "Home",
+    "search": "Search",
+    "wishlists": "Wishlists",
+    "profile": "Profile"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again"
+  },
+  "modal": {
+    "close": "Close"
+  },
+  "home": { "title": "Home" },
+  "search": { "title": "Search" },
+  "wishlists": { "title": "My wishlists" },
+  "profile": { "title": "My profile" }
 }

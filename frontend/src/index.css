@@ -1,4 +1,8 @@
 @import './shared/ui/tokens.css';
+@import './shared/ui/bootstrap.css';
+@import './shared/ui/navigation.css';
+@import './shared/ui/modal.css';
+@import './shared/ui/states.css';
 
 :root {
   color-scheme: light;
@@ -51,6 +55,8 @@ p {
 
 .page.narrow {
   max-width: 560px;
+  /* Keeps the card below the floating language switcher. */
+  padding-top: calc(72px + env(safe-area-inset-top));
 }
 
 .page.auth {

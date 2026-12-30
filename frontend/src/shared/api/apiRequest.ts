@@ -1,20 +1,9 @@
-import { ApiError, type ErrorCode, type Violation, type ViolationCode } from './ApiError'
+import { ApiError, isServerErrorCode, isViolationCode, type Violation } from './ApiError'
 
 type RequestOptions = {
   readonly method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   readonly body?: unknown
 }
-
-const knownErrorCodes: readonly string[] = [
-  'unauthorized',
-  'forbidden',
-  'not_found',
-  'conflict',
-  'validation_failed',
-  'rate_limited',
-]
-
-const knownViolationCodes: readonly string[] = ['not_blank', 'invalid']
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -27,9 +16,7 @@ function parseViolations(payload: Record<string, unknown>): Violation[] {
 
   return payload.violations.filter(isRecord).map((violation) => ({
     field: String(violation.field),
-    code: (knownViolationCodes.includes(String(violation.code))
-      ? violation.code
-      : 'invalid') as ViolationCode,
+    code: isViolationCode(violation.code) ? violation.code : 'invalid',
   }))
 }
 
@@ -43,16 +30,14 @@ async function readJson(response: Response): Promise<unknown> {
 
 async function toApiError(response: Response): Promise<ApiError> {
   const payload = await readJson(response)
-  if (!isRecord(payload) || !knownErrorCodes.includes(String(payload.code))) {
+  if (!isRecord(payload) || !isServerErrorCode(payload.code)) {
     return new ApiError('unknown_error', response.status)
   }
 
-  const code = payload.code as ErrorCode
-
   return new ApiError(
-    code,
+    payload.code,
     response.status,
-    code === 'validation_failed' ? parseViolations(payload) : [],
+    payload.code === 'validation_failed' ? parseViolations(payload) : [],
   )
 }
 

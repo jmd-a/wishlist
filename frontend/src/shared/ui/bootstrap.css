@@ -1,0 +1,44 @@
+/* Overrides Bootstrap variables with design tokens; loaded after the Bootstrap CDN stylesheet. */
+
+:root,
+[data-bs-theme='light'],
+[data-bs-theme='dark'] {
+  --bs-body-bg: var(--page);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font);
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--accent-text);
+  --bs-link-hover-color: var(--accent-text);
+}
+
+.modal {
+  --bs-modal-bg: var(--surface);
+  --bs-modal-color: var(--ink);
+  --bs-modal-border-width: 0;
+  --bs-modal-border-radius: 24px;
+  --bs-modal-inner-border-radius: 24px;
+  --bs-modal-header-border-width: 0;
+  --bs-modal-footer-border-width: 0;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-color: var(--on-accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent);
+  --bs-btn-hover-color: var(--on-accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-bg: var(--accent);
+  --bs-btn-active-color: var(--on-accent);
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-color: var(--on-accent);
+  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-border-radius: var(--radius-button);
+  --bs-btn-font-weight: 600;
+  min-height: 48px;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.96);
+}

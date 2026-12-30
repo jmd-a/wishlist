@@ -113,6 +113,59 @@ final class ProfileControllerTest extends WebTestCase
         self::assertSame('John', $this->findUser('john')?->getFirstName());
     }
 
+    public function testProfileUpdateRefreshesUpdatedAt(): void
+    {
+        self::mockTime('2026-06-01 10:00:00 UTC');
+        $client = $this->createLoggedInClient();
+        self::mockTime('2026-06-01 11:00:00 UTC');
+
+        $this->updateProfile($client, ['firstName' => 'Jane']);
+
+        self::assertSame(strtotime('2026-06-01 11:00:00 UTC'), $this->findUser('john')?->getUpdatedAt()->getTimestamp());
+    }
+
+    public function testProfileUpdateWithSameValuesKeepsUpdatedAt(): void
+    {
+        self::mockTime('2026-06-01 10:00:00 UTC');
+        $client = $this->createLoggedInClient();
+        self::mockTime('2026-06-01 11:00:00 UTC');
+
+        $this->updateProfile($client, [
+            'username' => 'john',
+            'firstName' => 'John',
+            'lastName' => 'Smith',
+            'birthDate' => '2000-01-01',
+            'isBirthdayPublic' => false,
+            'displayCurrency' => 'UAH',
+            'theme' => 'system',
+            'ownOccasionsPreference' => 'all',
+        ]);
+
+        self::assertSame(strtotime('2026-06-01 10:00:00 UTC'), $this->findUser('john')?->getUpdatedAt()->getTimestamp());
+    }
+
+    public function testEmptyProfileUpdateKeepsUpdatedAt(): void
+    {
+        self::mockTime('2026-06-01 10:00:00 UTC');
+        $client = $this->createLoggedInClient();
+        self::mockTime('2026-06-01 11:00:00 UTC');
+
+        $this->updateProfile($client, []);
+
+        self::assertSame(strtotime('2026-06-01 10:00:00 UTC'), $this->findUser('john')?->getUpdatedAt()->getTimestamp());
+    }
+
+    public function testPasswordChangeRefreshesUpdatedAt(): void
+    {
+        self::mockTime('2026-06-01 10:00:00 UTC');
+        $client = $this->createLoggedInClient();
+        self::mockTime('2026-06-01 11:00:00 UTC');
+
+        $this->changePassword($client, UserFactory::PASSWORD, 'new-secret123');
+
+        self::assertSame(strtotime('2026-06-01 11:00:00 UTC'), $this->findUser('john')?->getUpdatedAt()->getTimestamp());
+    }
+
     public function testChangedUsernameIsLowercased(): void
     {
         $client = $this->createLoggedInClient();

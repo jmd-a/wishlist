@@ -66,6 +66,22 @@ final class RegistrationControllerTest extends WebTestCase
         self::assertSame(Currency::UAH, $user->getDisplayCurrency());
     }
 
+    public function testRegisteredUserRecordsCreationTimeFromClock(): void
+    {
+        self::mockTime('2026-06-01 10:00:00 UTC');
+        $client = self::createClient();
+
+        $this->register($client, []);
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $entityManager->clear();
+        $user = $this->findUser('john');
+        self::assertNotNull($user);
+        self::assertSame(strtotime('2026-06-01 10:00:00 UTC'), $user->getCreatedAt()->getTimestamp());
+        self::assertSame(strtotime('2026-06-01 10:00:00 UTC'), $user->getUpdatedAt()->getTimestamp());
+    }
+
     public function testUsernameIsLowercased(): void
     {
         $client = self::createClient();

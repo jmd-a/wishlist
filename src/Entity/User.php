@@ -20,8 +20,10 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
 #[ORM\UniqueConstraint(name: 'users_username_unique', columns: ['username'])]
-final class User implements UserInterface, PasswordAuthenticatedUserInterface
+final class User implements UserInterface, PasswordAuthenticatedUserInterface, Timestamped
 {
+    use RecordsTimestamps;
+
     // Assigned by the database on flush, so it cannot be readonly
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -42,6 +44,10 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 10, enumType: Theme::class, options: ['default' => 'system'])]
     private Theme $theme = Theme::System;
+
+    // No deletion behaviour yet: it comes with the admin task
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $deletedAt = null;
 
     public function __construct(
         #[ORM\Column(length: 255)]
@@ -127,7 +133,10 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     ): void {
         $this->firstName = $firstName;
         $this->lastName = $lastName;
-        $this->birthDate = $birthDate;
+        if ($this->birthDate->format('Y-m-d') !== $birthDate->format('Y-m-d')) {
+            $this->birthDate = $birthDate;
+        }
+
         $this->isBirthdayPublic = $isBirthdayPublic;
     }
 

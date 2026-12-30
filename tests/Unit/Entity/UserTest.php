@@ -109,6 +109,17 @@ final class UserTest extends TestCase
         self::assertTrue($user->isBirthdayPublic());
     }
 
+    // Doctrine compares dates by identity, so a new object with the same date would look like a change
+    public function testEditingProfileWithEqualBirthDateKeepsStoredDate(): void
+    {
+        $user = $this->createUser();
+        $storedBirthDate = $user->getBirthDate();
+
+        $user->editProfile('John', null, new DateTimeImmutable('2000-01-01'), false);
+
+        self::assertSame($storedBirthDate, $user->getBirthDate());
+    }
+
     public function testChangedPreferencesReplaceCurrencyLocaleThemeAndOccasionsPreference(): void
     {
         $user = $this->createUser();
